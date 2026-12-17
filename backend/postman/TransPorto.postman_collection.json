@@ -1,0 +1,48 @@
+{
+  "info": { "name": "TransPorto API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "phone", "value": "90123456" },
+    { "key": "password", "value": "Test1234" },
+    { "key": "code", "value": "000000" },
+    { "key": "verification_token", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "event": [
+    { "listen": "prerequest", "script": { "exec": ["pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"] } },
+    { "listen": "test", "script": { "exec": [
+      "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+      "if (body && body.verification_token) pm.collectionVariables.set('verification_token', body.verification_token);",
+      "if (body && body.token) pm.collectionVariables.set('token', body.token);"
+    ] } }
+  ],
+  "item": [
+    { "name": "1. Inscription", "request": { "method": "POST", "url": "{{base_url}}/auth/register",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"first_name\": \"Ama\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\"\n}" } } },
+    { "name": "2. Confirmer le code SMS", "request": { "method": "POST", "url": "{{base_url}}/auth/register/verify",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"verification_token\": \"{{verification_token}}\",\n  \"code\": \"{{code}}\"\n}" } } },
+    { "name": "3. Mon profil", "request": { "method": "GET", "url": "{{base_url}}/me",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] } } },
+    { "name": "4. Connexion", "request": { "method": "POST", "url": "{{base_url}}/auth/login",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\"\n}" } } },
+    { "name": "5. Déconnexion", "request": { "method": "POST", "url": "{{base_url}}/auth/logout",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] } } },
+    { "name": "Renvoyer le code", "request": { "method": "POST", "url": "{{base_url}}/auth/otp/resend",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"verification_token\": \"{{verification_token}}\"\n}" } } },
+    { "name": "Mot de passe oublié", "request": { "method": "POST", "url": "{{base_url}}/auth/password/forgot",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"phone\": \"{{phone}}\"\n}" } } },
+    { "name": "Nouveau mot de passe", "request": { "method": "POST", "url": "{{base_url}}/auth/password/reset",
+      "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"verification_token\": \"{{verification_token}}\",\n  \"code\": \"{{code}}\",\n  \"password\": \"Nouveau123\"\n}" } } },
+    { "name": "6. Mes vérifications", "request": { "method": "GET", "url": "{{base_url}}/verifications",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] } } },
+    { "name": "7. Envoyer la pièce d'identité", "request": { "method": "POST", "url": "{{base_url}}/verifications/identity",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+      "body": { "mode": "formdata", "formdata": [ { "key": "front", "type": "file", "src": [] }, { "key": "back", "type": "file", "src": [] }, { "key": "selfie", "type": "file", "src": [] } ] } } },
+    { "name": "8. Envoyer le permis", "request": { "method": "POST", "url": "{{base_url}}/verifications/license",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+      "body": { "mode": "formdata", "formdata": [ { "key": "front", "type": "file", "src": [] }, { "key": "back", "type": "file", "src": [] } ] } } },
+    { "name": "9. Envoyer le véhicule", "request": { "method": "POST", "url": "{{base_url}}/verifications/vehicle",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+      "body": { "mode": "formdata", "formdata": [ { "key": "photo", "type": "file", "src": [] }, { "key": "brand", "type": "text", "value": "Toyota" }, { "key": "model", "type": "text", "value": "Yaris" }, { "key": "plate", "type": "text", "value": "TG-1234-AB" }, { "key": "color", "type": "text", "value": "Blanc" }, { "key": "seats", "type": "text", "value": "4" } ] } } }
+  ]
+}
